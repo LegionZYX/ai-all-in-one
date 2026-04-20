@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - CryptoJHK</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;700&display=swap');
+        :root { --bg-color: #0a0a0a; --primary: #00ff41; --card-bg: #161616; --border-color: #333; }
+        body { background-color: var(--bg-color); color: #e0e0e0; font-family: 'Inter', sans-serif; }
+        .mono { font-family: 'Fira Code', monospace; }
+        .admin-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .admin-input { width: 100%; background: #0a0a0a; border: 1px solid #333; color: #e0e0e0; padding: 0.75rem; border-radius: 8px; font-size: 0.875rem; }
+        .admin-input:focus { outline: none; border-color: var(--primary); }
+        .admin-btn { padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .admin-btn-primary { background: var(--primary); color: #000; }
+        .admin-btn-primary:hover { background: #00cc33; }
+        .admin-btn-danger { background: #ff3e3e; color: white; }
+        .admin-btn-danger:hover { background: #cc3333; }
+        .admin-btn-sm { padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+        .qrcode-preview { max-width: 200px; border-radius: 8px; border: 2px solid var(--primary); }
+        .tab-btn { padding: 0.75rem 1.5rem; background: transparent; border: none; color: #888; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .tab-btn:hover { color: var(--primary); }
+        .item-card { background: #0a0a0a; border: 1px solid #333; border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; position: relative; }
+        .item-card:hover { border-color: #555; }
+        .item-remove { position: absolute; top: 8px; right: 8px; background: none; border: none; color: #ff3e3e; cursor: pointer; font-size: 14px; padding: 4px; }
+        .item-remove:hover { color: #ff6b6b; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0a0a0a; } ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; } ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+    </style>
+</head>
+<body class="min-h-screen">
+    <nav class="bg-black/80 backdrop-blur-md border-b border-white/10 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center"><span class="text-2xl font-bold text-white mono tracking-tighter">Crypto<span class="text-[#00ff41]">JHK</span> <span class="text-sm text-gray-500 ml-2">后台管理</span></span></div>
+                <div class="flex items-center space-x-4">
+                    <a href="index.html" class="text-gray-400 hover:text-white text-sm"><i class="fas fa-external-link-alt mr-1"></i>查看前台</a>
+                    <button onclick="saveAll()" class="admin-btn admin-btn-primary"><i class="fas fa-save mr-1"></i>保存全部</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex space-x-4 mb-8 border-b border-white/10 overflow-x-auto">
+            <button class="tab-btn active" onclick="showTab('basic')">基础设置</button>
+            <button class="tab-btn" onclick="showTab('home')">首页内容</button>
+            <button class="tab-btn" onclick="showTab('kyc')">KYC认证</button>
+            <button class="tab-btn" onclick="showTab('hardware')">实体卡</button>
+            <button class="tab-btn" onclick="showTab('topup')">代充专区</button>
+            <button class="tab-btn" onclick="showTab('guide')">实战指南</button>
+            <button class="tab-btn" onclick="showTab('agent')">代理加盟</button>
+            <button class="tab-btn" onclick="showTab('qrcode')">二维码</button>
+            <button class="tab-btn" onclick="showTab('data')">数据管理</button>
+        </div>
+
+        <div id="tab-basic" class="tab-content">
+            <div class="admin-card"><h3 class="text-lg font-bold mb-4 text-[#00ff41]">顶部警告栏</h3><textarea id="input-topWarning" class="admin-input" rows="2"></textarea></div>
+            <div class="admin-card"><h3 class="text-lg font-bold mb-4 text-[#00ff41]">网站 Logo (支持 HTML)</h3><input type="text" id="input-siteLogo" class="admin-input"></div>
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">页脚信息</h3>
+                <label class="block text-sm text-gray-400 mb-2">Logo</label><input type="text" id="input-footerLogo" class="admin-input mb-4">
+                <label class="block text-sm text-gray-400 mb-2">描述 (支持 HTML)</label><textarea id="input-footerDesc" class="admin-input mb-4" rows="2"></textarea>
+                <label class="block text-sm text-gray-400 mb-2">版权信息</label><input type="text" id="input-footerCopyright" class="admin-input">
+            </div>
+        </div>
+
+        <div id="tab-home" class="tab-content hidden">
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">首页标题</h3><input type="text" id="input-homeTitle" class="admin-input mb-4">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">首页副标题</h3><textarea id="input-homeSubtitle" class="admin-input" rows="2"></textarea>
+            </div>
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#00ff41]">核心优势</h3><button onclick="addFeature()" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-plus mr-1"></i>添加</button></div>
+                <div id="features-editor"></div>
+            </div>
+        </div>
+
+        <div id="tab-kyc" class="tab-content hidden">
+            <div class="admin-card"><h3 class="text-lg font-bold mb-4 text-[#00ff41]">KYC 章节标题</h3><input type="text" id="input-kycSectionTitle" class="admin-input mb-4"></div>
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#00ff41]">KYC 认证卡片</h3><button onclick="addKycCard()" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-plus mr-1"></i>添加卡片</button></div>
+                <div id="kyc-cards-editor"></div>
+            </div>
+        </div>
+
+        <div id="tab-hardware" class="tab-content hidden">
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">实体卡标题 (支持 HTML)</h3><input type="text" id="input-hardwareTitle" class="admin-input mb-4">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">描述</h3><textarea id="input-hardwareDesc" class="admin-input mb-4" rows="3"></textarea>
+            </div>
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#00ff41]">实体卡商品</h3><button onclick="addHardwareCard()" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-plus mr-1"></i>添加商品</button></div>
+                <div id="hardware-cards-editor"></div>
+            </div>
+        </div>
+
+        <div id="tab-topup" class="tab-content hidden">
+            <div class="admin-card"><h3 class="text-lg font-bold mb-4 text-[#00ff41]">代充警告 (支持 HTML)</h3><textarea id="input-topupWarning" class="admin-input" rows="2"></textarea></div>
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#00ff41]">Claude 成品号</h3><button onclick="addClaudeFinishedItem()" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-plus mr-1"></i>添加</button></div>
+                <div id="claude-finished-editor"></div>
+            </div>
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#00ff41]">ChatGPT 系列</h3><button onclick="addChatgptItem()" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-plus mr-1"></i>添加</button></div>
+                <div id="chatgpt-editor"></div>
+            </div>
+            <div class="admin-card">
+                <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-[#00ff41]">Claude 尊享版代充</h3><button onclick="addClaudeTopupItem()" class="admin-btn admin-btn-primary admin-btn-sm"><i class="fas fa-plus mr-1"></i>添加</button></div>
+                <div id="claude-topup-editor"></div>
+            </div>
+            <div class="admin-card"><h3 class="text-lg font-bold mb-4 text-[#00ff41]">Session 教程标题</h3><input type="text" id="input-sessionTitle" class="admin-input"></div>
+        </div>
+
+        <div id="tab-guide" class="tab-content hidden">
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">防风控标题</h3><input type="text" id="input-guideAntiTitle" class="admin-input mb-4">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">KYC 检测标题</h3><input type="text" id="input-guideKycTitle" class="admin-input">
+            </div>
+        </div>
+
+        <div id="tab-agent" class="tab-content hidden">
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">代理标题</h3><input type="text" id="input-agentTitle" class="admin-input mb-4">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">价格信息 (支持 HTML)</h3><textarea id="input-agentPricing" class="admin-input mb-4" rows="2"></textarea>
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">第二价格</h3><input type="text" id="input-agentPricing2" class="admin-input mb-4">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">按钮文字</h3><input type="text" id="input-agentBtnText" class="admin-input">
+            </div>
+        </div>
+
+        <div id="tab-qrcode" class="tab-content hidden">
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">模态框标题</h3><input type="text" id="input-modalTitle" class="admin-input mb-2">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">模态框副标题</h3><input type="text" id="input-modalSubtitle" class="admin-input mb-4">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">二维码上传</h3>
+                <div class="border-2 border-dashed border-[#00ff41]/30 rounded-xl p-8 text-center" id="qrcode-drop-zone">
+                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-500 mb-4"></i><p class="text-gray-400 mb-4">拖拽图片到此处，或点击上传</p>
+                    <input type="file" id="qrcode-upload" accept="image/*" class="hidden">
+                    <button onclick="document.getElementById('qrcode-upload').click()" class="admin-btn admin-btn-primary">选择图片</button>
+                </div>
+                <div id="qrcode-preview-container" class="mt-4 hidden">
+                    <p class="text-sm text-gray-400 mb-2">当前二维码：</p><img id="qrcode-preview" class="qrcode-preview mb-4">
+                    <button onclick="removeQrcode()" class="admin-btn admin-btn-danger text-sm"><i class="fas fa-trash mr-1"></i>删除二维码</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-data" class="tab-content hidden">
+            <div class="admin-card">
+                <h3 class="text-lg font-bold mb-4 text-[#00ff41]">数据管理</h3>
+                <div class="flex space-x-4">
+                    <button onclick="exportData()" class="admin-btn admin-btn-primary"><i class="fas fa-download mr-1"></i>导出数据</button>
+                    <button onclick="document.getElementById('import-file').click()" class="admin-btn" style="background: #0070f3; color: white;"><i class="fas fa-upload mr-1"></i>导入数据</button>
+                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
+                    <button onclick="resetData()" class="admin-btn admin-btn-danger"><i class="fas fa-undo mr-1"></i>重置为默认</button>
+                </div>
+                <p class="text-xs text-gray-500 mt-4">导出：将当前配置保存为 JSON 文件备份。导入：从 JSON 文件恢复配置。重置：清除所有自定义内容，恢复初始状态。</p>
+            </div>
+        </div>
+    </main>
+    <script src="js/shared.js"></script>
+    <script>
+        function esc(s) { return String(s).replace(/"/g, '&quot;'); }
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        function loadAdminForm() {
+            const d = loadData();
+            document.getElementById('input-topWarning').value = d.topWarning;
+            document.getElementById('input-siteLogo').value = d.siteLogo;
+            document.getElementById('input-footerLogo').value = d.footer.logo;
+            document.getElementById('input-footerDesc').value = d.footer.desc;
+            document.getElementById('input-footerCopyright').value = d.footer.copyright;
+            document.getElementById('input-homeTitle').value = d.home.title;
+            document.getElementById('input-homeSubtitle').value = d.home.subtitle;
+            renderFeaturesEditor(d.home.features);
+            document.getElementById('input-kycSectionTitle').value = d.kycSectionTitle;
+            renderKycCardsEditor(d.kycCards);
+            document.getElementById('input-hardwareTitle').value = d.hardware.title;
+            document.getElementById('input-hardwareDesc').value = d.hardware.description;
+            renderHardwareCardsEditor(d.hardware.cards);
+            document.getElementById('input-topupWarning').value = d.topup.warning;
+            renderClaudeFinishedEditor(d.topup.claudeFinished.items);
+            renderChatgptEditor(d.topup.chatgpt.items);
+            renderClaudeTopupEditor(d.topup.claudeTopup.items);
+            document.getElementById('input-sessionTitle').value = d.topup.sessionTitle;
+            document.getElementById('input-guideAntiTitle').value = d.guide.antiTitle;
+            document.getElementById('input-guideKycTitle').value = d.guide.kycTitle;
+            document.getElementById('input-agentTitle').value = d.agent.title;
+            document.getElementById('input-agentPricing').value = d.agent.pricing;
+            document.getElementById('input-agentPricing2').value = d.agent.pricing2;
+            document.getElementById('input-agentBtnText').value = d.agent.process.btnText;
+            document.getElementById('input-modalTitle').value = d.modal.title;
+            document.getElementById('input-modalSubtitle').value = d.modal.subtitle;
+            if (d.modal.qrcode) { document.getElementById('qrcode-preview').src = d.modal.qrcode; document.getElementById('qrcode-preview-container').classList.remove('hidden'); }
+        }
+        function renderFeaturesEditor(features) {
+            document.getElementById('features-editor').innerHTML = features.map((f, i) => `
+                <div class="item-card"><button class="item-remove" onclick="removeFeature(${i})"><i class="fas fa-times"></i></button>
+                <p class="text-sm text-gray-400 mb-2">优势 ${i + 1}</p>
+                <input type="text" class="admin-input mb-2 feature-title" data-index="${i}" value="${esc(f.title)}" placeholder="标题">
+                <textarea class="admin-input feature-desc" data-index="${i}" rows="2" placeholder="描述">${esc(f.desc)}</textarea></div>
+            `).join('');
+        }
+        function addFeature() { const d = loadData(); d.home.features.push({ icon: 'fa-star', color: '#00ff41', title: '新功能', desc: '功能描述' }); saveData(d); renderFeaturesEditor(d.home.features); }
+        function removeFeature(i) { const d = loadData(); d.home.features.splice(i, 1); saveData(d); renderFeaturesEditor(d.home.features); }
+        function renderKycCardsEditor(cards) {
+            document.getElementById('kyc-cards-editor').innerHTML = cards.map((c, i) => `
+                <div class="item-card"><button class="item-remove" onclick="removeKycCard(${i})"><i class="fas fa-times"></i></button>
+                <p class="text-sm text-gray-400 mb-2">卡片 ${i + 1}</p>
+                <input type="text" class="admin-input mb-2 kyc-title" data-index="${i}" value="${esc(c.title)}" placeholder="标题">
+                <input type="text" class="admin-input mb-2 kyc-subtitle" data-index="${i}" value="${esc(c.subtitle)}" placeholder="副标题">
+                <div class="grid grid-cols-2 gap-2 mb-2"><input type="text" class="admin-input kyc-price" data-index="${i}" value="${esc(c.price)}" placeholder="价格"><input type="text" class="admin-input kyc-priceUnit" data-index="${i}" value="${esc(c.priceUnit)}" placeholder="单位"></div>
+                <input type="text" class="admin-input mb-2 kyc-btnText" data-index="${i}" value="${esc(c.btnText)}" placeholder="按钮文字"></div>
+            `).join('');
+        }
+        function addKycCard() { const d = loadData(); d.kycCards.push({ title: "新认证", subtitle: "地区说明", price: "¥0", priceUnit: "/ 次", priceColor: "#00ff41", borderClass: "hover:border-[#00ff41]/50", badge: null, features: [], featureColor: "text-green-500", btnText: "立即联系", btnColor: "bg-[#00ff41]", btnHover: "hover:bg-green-400", btnTextColor: "text-black" }); saveData(d); renderKycCardsEditor(d.kycCards); }
+        function removeKycCard(i) { const d = loadData(); d.kycCards.splice(i, 1); saveData(d); renderKycCardsEditor(d.kycCards); }
+        function renderHardwareCardsEditor(cards) {
+            document.getElementById('hardware-cards-editor').innerHTML = cards.map((c, i) => `
+                <div class="item-card"><button class="item-remove" onclick="removeHardwareCard(${i})"><i class="fas fa-times"></i></button>
+                <p class="text-sm text-gray-400 mb-2">商品 ${i + 1}</p>
+                <input type="text" class="admin-input mb-2 hw-title" data-index="${i}" value="${esc(c.title)}" placeholder="标题">
+                <input type="text" class="admin-input mb-2 hw-price" data-index="${i}" value="${esc(c.price)}" placeholder="价格">
+                <textarea class="admin-input mb-2 hw-desc" data-index="${i}" rows="2" placeholder="描述">${esc(c.desc)}</textarea></div>
+            `).join('');
+        }
+        function addHardwareCard() { const d = loadData(); d.hardware.cards.push({ title: "新商品", price: "¥0", priceColor: "text-[#00ff41]", desc: "商品描述", items: ["特性1", "特性2"], borderColor: "border-white/5" }); saveData(d); renderHardwareCardsEditor(d.hardware.cards); }
+        function removeHardwareCard(i) { const d = loadData(); d.hardware.cards.splice(i, 1); saveData(d); renderHardwareCardsEditor(d.hardware.cards); }
+        function renderClaudeFinishedEditor(items) {
+            document.getElementById('claude-finished-editor').innerHTML = items.map((item, i) => `
+                <div class="item-card"><button class="item-remove" onclick="removeClaudeFinishedItem(${i})"><i class="fas fa-times"></i></button>
+                <div class="grid grid-cols-2 gap-2"><input type="text" class="admin-input cf-name" data-index="${i}" value="${esc(item.name)}" placeholder="产品名称"><input type="text" class="admin-input cf-price" data-index="${i}" value="${esc(item.price)}" placeholder="价格"></div>
+                <label class="flex items-center mt-2 text-sm text-gray-400"><input type="checkbox" class="cf-highlight mr-2" data-index="${i}" ${item.highlight ? 'checked' : ''}> 高亮显示</label></div>
+            `).join('');
+        }
+        function addClaudeFinishedItem() { const d = loadData(); d.topup.claudeFinished.items.push({ name: "新产品", price: "¥0", highlight: false }); saveData(d); renderClaudeFinishedEditor(d.topup.claudeFinished.items); }
+        function removeClaudeFinishedItem(i) { const d = loadData(); d.topup.claudeFinished.items.splice(i, 1); saveData(d); renderClaudeFinishedEditor(d.topup.claudeFinished.items); }
+        function renderChatgptEditor(items) {
+            document.getElementById('chatgpt-editor').innerHTML = items.map((item, i) => `
+                <div class="item-card"><button class="item-remove" onclick="removeChatgptItem(${i})"><i class="fas fa-times"></i></button>
+                <input type="text" class="admin-input mb-2 cg-name" data-index="${i}" value="${esc(item.name)}" placeholder="产品名称">
+                <div class="grid grid-cols-2 gap-2"><input type="text" class="admin-input cg-desc" data-index="${i}" value="${esc(item.desc)}" placeholder="说明"><input type="text" class="admin-input cg-price" data-index="${i}" value="${esc(item.price)}" placeholder="代理价"></div>
+                <label class="flex items-center mt-2 text-sm text-gray-400"><input type="checkbox" class="cg-highlight mr-2" data-index="${i}" ${item.highlight ? 'checked' : ''}> 高亮显示</label></div>
+            `).join('');
+        }
+        function addChatgptItem() { const d = loadData(); d.topup.chatgpt.items.push({ name: "新产品", desc: "说明", price: "¥0", highlight: false }); saveData(d); renderChatgptEditor(d.topup.chatgpt.items); }
+        function removeChatgptItem(i) { const d = loadData(); d.topup.chatgpt.items.splice(i, 1); saveData(d); renderChatgptEditor(d.topup.chatgpt.items); }
+        function renderClaudeTopupEditor(items) {
+            document.getElementById('claude-topup-editor').innerHTML = items.map((item, i) => `
+                <div class="item-card"><button class="item-remove" onclick="removeClaudeTopupItem(${i})"><i class="fas fa-times"></i></button>
+                <input type="text" class="admin-input mb-2 ct-name" data-index="${i}" value="${esc(item.name)}" placeholder="产品名称">
+                <div class="grid grid-cols-2 gap-2"><input type="text" class="admin-input ct-agent" data-index="${i}" value="${esc(item.agentPrice)}" placeholder="代理底价"><input type="text" class="admin-input ct-retail" data-index="${i}" value="${esc(item.retailPrice)}" placeholder="零售价"></div>
+                <label class="flex items-center mt-2 text-sm text-gray-400"><input type="checkbox" class="ct-highlight mr-2" data-index="${i}" ${item.highlight ? 'checked' : ''}> 高亮显示</label></div>
+            `).join('');
+        }
+        function addClaudeTopupItem() { const d = loadData(); d.topup.claudeTopup.items.push({ name: "新产品", agentPrice: "¥0", retailPrice: "¥0", highlight: false }); saveData(d); renderClaudeTopupEditor(d.topup.claudeTopup.items); }
+        function removeClaudeTopupItem(i) { const d = loadData(); d.topup.claudeTopup.items.splice(i, 1); saveData(d); renderClaudeTopupEditor(d.topup.claudeTopup.items); }
+        function saveAll() {
+            const d = loadData();
+            d.topWarning = document.getElementById('input-topWarning').value;
+            d.siteLogo = document.getElementById('input-siteLogo').value;
+            d.footer.logo = document.getElementById('input-footerLogo').value;
+            d.footer.desc = document.getElementById('input-footerDesc').value;
+            d.footer.copyright = document.getElementById('input-footerCopyright').value;
+            d.home.title = document.getElementById('input-homeTitle').value;
+            d.home.subtitle = document.getElementById('input-homeSubtitle').value;
+            document.querySelectorAll('.feature-title').forEach(el => { d.home.features[el.dataset.index].title = el.value; });
+            document.querySelectorAll('.feature-desc').forEach(el => { d.home.features[el.dataset.index].desc = el.value; });
+            d.kycSectionTitle = document.getElementById('input-kycSectionTitle').value;
+            document.querySelectorAll('.kyc-title').forEach(el => { d.kycCards[el.dataset.index].title = el.value; });
+            document.querySelectorAll('.kyc-subtitle').forEach(el => { d.kycCards[el.dataset.index].subtitle = el.value; });
+            document.querySelectorAll('.kyc-price').forEach(el => { d.kycCards[el.dataset.index].price = el.value; });
+            document.querySelectorAll('.kyc-priceUnit').forEach(el => { d.kycCards[el.dataset.index].priceUnit = el.value; });
+            document.querySelectorAll('.kyc-btnText').forEach(el => { d.kycCards[el.dataset.index].btnText = el.value; });
+            d.hardware.title = document.getElementById('input-hardwareTitle').value;
+            d.hardware.description = document.getElementById('input-hardwareDesc').value;
+            document.querySelectorAll('.hw-title').forEach(el => { d.hardware.cards[el.dataset.index].title = el.value; });
+            document.querySelectorAll('.hw-price').forEach(el => { d.hardware.cards[el.dataset.index].price = el.value; });
+            document.querySelectorAll('.hw-desc').forEach(el => { d.hardware.cards[el.dataset.index].desc = el.value; });
+            d.topup.warning = document.getElementById('input-topupWarning').value;
+            document.querySelectorAll('.cf-name').forEach(el => { d.topup.claudeFinished.items[el.dataset.index].name = el.value; });
+            document.querySelectorAll('.cf-price').forEach(el => { d.topup.claudeFinished.items[el.dataset.index].price = el.value; });
+            document.querySelectorAll('.cf-highlight').forEach(el => { d.topup.claudeFinished.items[el.dataset.index].highlight = el.checked; });
+            document.querySelectorAll('.cg-name').forEach(el => { d.topup.chatgpt.items[el.dataset.index].name = el.value; });
+            document.querySelectorAll('.cg-desc').forEach(el => { d.topup.chatgpt.items[el.dataset.index].desc = el.value; });
+            document.querySelectorAll('.cg-price').forEach(el => { d.topup.chatgpt.items[el.dataset.index].price = el.value; });
+            document.querySelectorAll('.cg-highlight').forEach(el => { d.topup.chatgpt.items[el.dataset.index].highlight = el.checked; });
+            document.querySelectorAll('.ct-name').forEach(el => { d.topup.claudeTopup.items[el.dataset.index].name = el.value; });
+            document.querySelectorAll('.ct-agent').forEach(el => { d.topup.claudeTopup.items[el.dataset.index].agentPrice = el.value; });
+            document.querySelectorAll('.ct-retail').forEach(el => { d.topup.claudeTopup.items[el.dataset.index].retailPrice = el.value; });
+            document.querySelectorAll('.ct-highlight').forEach(el => { d.topup.claudeTopup.items[el.dataset.index].highlight = el.checked; });
+            d.topup.sessionTitle = document.getElementById('input-sessionTitle').value;
+            d.guide.antiTitle = document.getElementById('input-guideAntiTitle').value;
+            d.guide.kycTitle = document.getElementById('input-guideKycTitle').value;
+            d.agent.title = document.getElementById('input-agentTitle').value;
+            d.agent.pricing = document.getElementById('input-agentPricing').value;
+            d.agent.pricing2 = document.getElementById('input-agentPricing2').value;
+            d.agent.process.btnText = document.getElementById('input-agentBtnText').value;
+            d.modal.title = document.getElementById('input-modalTitle').value;
+            d.modal.subtitle = document.getElementById('input-modalSubtitle').value;
+            saveData(d);
+        }
+        document.getElementById('qrcode-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) { const reader = new FileReader(); reader.onload = function(event) { const d = loadData(); d.modal.qrcode = event.target.result; saveData(d); document.getElementById('qrcode-preview').src = event.target.result; document.getElementById('qrcode-preview-container').classList.remove('hidden'); }; reader.readAsDataURL(file); }
+        });
+        function removeQrcode() { const d = loadData(); d.modal.qrcode = null; saveData(d); document.getElementById('qrcode-preview-container').classList.add('hidden'); }
+        function exportData() { const d = loadData(); const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'cryptojhk-config.json'; a.click(); URL.revokeObjectURL(url); }
+        function importData(event) { const file = event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = function(e) { try { const d = JSON.parse(e.target.result); saveData(d); loadAdminForm(); alert('导入成功！'); } catch (err) { alert('导入失败：文件格式错误'); } }; reader.readAsText(file); } }
+        function resetData() { if (confirm('确定要重置为默认配置吗？所有自定义内容将被清除。')) { localStorage.removeItem('siteData'); loadAdminForm(); alert('已重置为默认配置！'); } }
+        window.onload = loadAdminForm;
+    </script>
+</body>
+</html>
